@@ -1,0 +1,342 @@
+%progetto basi di dati
+
+\documentclass[a4paper,12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{pdfpages}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{ltablex}
+\geometry{top=3cm,bottom=3cm,left=3.5cm,right=3.5cm}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{url}
+
+\lstdefinelanguage{SQL}{
+  morekeywords={PROCEDURE, TRIGGER, VIEW, BEGIN, END, CALL, DECLARE, SIGNAL, SQLSTATE, DELIMITER, BEFORE, FOR, EACH, ROW, THEN, ELSE, AS, JOIN, LEFT, GROUP, BY, ORDER, HAVING, WITH, OVER, PARTITION, IN, IS, CASE, WHEN, DROP, DATABASE, SELECT, FROM, WHERE, AND, OR, INSERT, INTO, VALUES, UPDATE, SET, DELETE, CREATE, TABLE, PRIMARY, KEY, FOREIGN, NOT, NULL, UNIQUE, CHECK, ON, AUTO_INCREMENT, INDEX, IF, EXISTS, ENUM, DEFAULT, CASCADE, RESTRICT, DATE, INT, CHAR, VARCHAR, DECIMAL, TEXT, USE},
+  sensitive=false,
+  morecomment=[l]{--},
+  morestring=[b]',
+}
+
+\lstset{
+  language=SQL,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{orange},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  breakatwhitespace=true,
+  frame=single,
+  captionpos=b,
+  numbers=left,
+  numberstyle=\tiny\color{gray}
+}
+
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    \includegraphics[width=0.25\textwidth]{logo_universita.png}\par\vspace{1cm}
+
+    {\scshape\Large Università degli Studi di Trieste \par}
+    \vspace{0.5cm}
+    
+    {\scshape\large Dipartimento di Scienze Economiche, Aziendali, Matematiche e Statistiche \par}
+    \vspace{1cm}
+    
+    {\LARGE\bfseries Progetto di Basi di Dati\par}
+    \vspace{0.5cm}
+    
+    {\large Corso di Laurea in Statistica e Informatica per l’Azienda, la Finanza e l’Assicurazione\par}
+    \vspace{2cm}
+
+    {\large Anno Accademico 2024/2025\par}
+    \vfill
+
+    \begin{flushright}
+        \textbf{Studente:} \\
+        Lorenzo Da Villa\\
+        \vspace{0.5cm}
+        \textbf{Docente:} \\
+        Prof. Andrea De Lorenzo
+    \end{flushright}
+
+\end{titlepage}
+
+\tableofcontents
+
+\chapter{Presentazione progetto}
+
+Si vuole andare a creare una base di dati che sia di supporto ad un'impresa assicurativa per la gestione della sua attività. L'obiettivo di questo database è poter controllare le polizze attive dei clienti, i vari sinistri ed il lavoro svolto dai vari agenti.
+
+\section{Requisiti della base di dati}
+
+Per quanto riguarda i consulenti assicurativi ad ognuno è assegnato un id univoco al momento dell'assunzione in azienda, le loro caratteristiche di interesse sono il nominativo, i contatti, in particolare il numero di cellulare lavorativo e la mail aziendale, l'agenzia alla quale fanno riferimento, della quale si vuole conoscere il contatto telefonico, il nome e l'indirizzo.\newline
+Anche agli assicurati viene assegnato un id univoco nel momento in cui sottoscrivono la prima polizza con un'agenzia, oltre a questo si è interessati al loro nominativo, al sesso (per le persone fisiche), all'indirizzo di residenza, al numero di cellulare ed a una mail, inoltre si vuole sapere se si sta assicurando un'azienda, e quindi avere relativa partita iva, oppure una persona fisica, in questo caso si vorrà il codice fiscale.\newline
+Gli agenti assicurativi sottoscrivono delle polizze, si vuole tenere traccia di quante polizze porti un singolo agente e si è interessati alla durata della polizza, al tipo di prodotto venduto, che può essere un RCA, una polizza vita oppure una polizza catastrofale, dentro una polizza può esserci solo un prodotto, al premio unico relativo alla polizza, con la data di pagamento e il relativo importo ed infine si vogliono registrare i sinistri relativi ad una data polizza, con la data in cui avvengono, lo stato che può essere "liquidato", "perizia effettuata", "in elaborazione", l'eventuale importo di liquidazione stimato e l'eventuale importo liquidato con relativa data e una descrizione del sinistro.
+
+\section{Operazioni di interesse}
+
+Le operazioni di interesse da svolgere sul DB sono le seguenti:
+
+\begin{tabularx}{\textwidth}{|X|X|X|X|}
+\hline
+\textbf{Operazione} & \textbf{Tipo} & \textbf{Frequenza} & \textbf{Descrizione}\\
+\hline
+Controllo scadenza polizze & Batch & 1 volta/mese &  Si controllano le polizze in scadenza il prossimo mese e si recuperano i contatti degli assicurati interessati\\
+\hline
+Ordinamento uffici per polizze vendute & Batch & 1 volta/settimana & Si ordinano gli uffici in base al numero di polizze vendute nell'ultima settimana per valutare le aree più redditizie\\
+\hline
+Valutazione performance agenti & Batch & 1 volta/mese & Si ordinano gli agenti per il totale dei premi incassati nell'ultimo mese, e si visualizza anche il numero di polizze che hanno venduto nello stesso periodo, si vogliono visualizzare anche eventuali casi di agenti che non hanno venduto polizze\\
+\hline
+Valutazione gestione tecnica uffici & Interattiva & 1 volta/giorno & Si guarda la differenza tra i sinistri liquidati e i premi incassati per ogni ufficio\\
+\hline
+Ricerca polizze negative & Interattiva & 1 volta/giorno & Si vanno ad individuare le polizze dove l'importo liquidato, o gli importi liquidati, in caso di più sinistri, è maggiori del premio pagato \\
+\hline
+\end{tabularx}
+
+\chapter{Diagramma Entity-Relationship}
+
+Raccolte le prime informazioni si sviluppa un primo diagramma E-R:
+
+
+\begin{minipage}[t]{1\textwidth}
+\centering
+\includegraphics[width=\textwidth]{E_R_progetto.png}
+\end{minipage}
+
+
+
+Si vanno ad includere i documenti aggiuntivi:
+
+\section{Dizionario dei dati}
+
+\subsection{Entità}
+
+\begin{tabularx}{\textwidth}{|X|X|X|X|}
+\hline
+\textbf{Entità} & \textbf{Attributi} & \textbf{Identificatore} & \textbf{Descrizione}\\
+\hline
+Assicurato & id cliente, nome, cognome, tel, mail, sesso, CAP, civico, via & id cliente & Cliente che ha almeno una polizza attiva con l'azienda\\
+\hline
+Azienda & id cliente, nome, ragione sociale, tel, mail, CAP, civico, via, partita iva & id cliente & Cliente che ha almeno una polizza attiva con l'azienda\\
+\hline
+Persona fisica & id cliente, nome, cognome, tel, mail, sesso, CAP, civico, via, codice fiscale & id cliente & Cliente che ha almeno una polizza attiva con l'azienda\\
+\hline
+Agente & id agente, nome, cognome, tel, mail & id agente & Agente dell'impresa assicurativa\\
+\hline
+Ufficio & id ufficio, tel, nome, CAP, civico, via & id ufficio & Ufficio a cui fa riferimento un consulente\\
+\hline
+Polizza & id polizza, data inizio, data fine, importo totale & id polizza & Contratto stipulato da un assicurato\\
+\hline
+Prodotto assicurativo & codice & codice & Oggetto del contratto di polizza\\
+\hline
+RCA & codice & codice & Oggetto del contratto di polizza\\
+\hline
+Polizza vita & codice & codice & Oggetto del contratto di polizza\\
+\hline
+Danni catastrofali & codice & codice & Oggetto del contratto di polizza\\
+\hline
+Sinistro & id sinistro, data sinistro, stato, importo stimato, importo liquidato, descrizione, data liquidazione & id sinistro & Evento in cui si verifica il rischio per cui si era stipulata una polizza\\
+\hline
+Premio & importo, data & pagamento & Importo pagato dall'assicurato per una data polizza\\
+\hline
+\end{tabularx}
+
+\subsection{Relationship}
+
+\begin{tabularx}{\textwidth}{|X|X|X|X|}
+\hline
+\textbf{Relazione} & \textbf{Componenti} & \textbf{Attributi} & \textbf{Descrizione}\\
+\hline
+Gestione & Assicurato, Agente & & Ogni agente gestisce uno o più assicurati\\
+\hline
+Riferimento & Agente, Ufficio & & Ogni agente ha un ufficio a cui fa riferimento\\
+\hline
+Possesso & Assicurato, Polizze & & Ogni assicurato possiede almeno una polizza \\
+\hline
+Sottoscrizione & Agente, Polizze & & Ogni polizza deve essere sottoscritta da un agente\\
+\hline
+Contenuto & Polizze, Prodotti Assicurativi & & Una polizza contiene un prodotto assicurativo\\
+\hline
+Copertura & Polizze, Sinistro & & Un sinistro è coperto da una determinata polizza\\
+\hline
+Pagamento & Polizze, Premio &  & Ogni polizza richiede il pagamento di premi\\
+\hline
+\end{tabularx}
+
+\section{Vincoli non esprimibili}
+
+Dall'analisi della presentazione del problema da risolvere con il db sono emersi i seguenti vincoli non esprimibili:\begin{itemize}
+\item la data di fine di una polizza non può essere precedente a quella di inizio
+\item il premio per una polizza deve essere almeno $>$0
+\item importo totale di una polizza deve essere uguale al premio pagato dall'assicurato
+\item la data e l'importo della liquidazione devono essere NULL se lo stato del sinistro non è "liquidato", inoltre la data della liquidazione non può essere $<$ della data del sinistro;
+\item la data di pagamento del premio deve cadere nel periodo di validità della polizza;
+\item un sinistro deve avvenire durante il periodo di copertura della polizza e non può avere una data futura.
+\end{itemize}
+
+\chapter{Diagramma E-R ristrutturato}
+
+Per procedere verso la creazione dello schema logico è necessario ristrutturare lo schema E-R appena costruito. Per fare ciò è necessario eseguire vari passaggi.
+
+\section{Tavola dei volumi}
+
+Si suppone che l'azienda assicurativa abbia 1500 agenti e 150 uffici, in media un ufficio avrà 10 agenti. Ogni agente gestisce circa 120 assicurati, la maggior parte, il 65\% sono persone fisiche. In media un assicurato sottoscrive 2 polizze , la maggior parte delle polizze sono RCA, circa 45\% e polizze vita il 40\%, il restante 15\% sono per i danni catastrofali. I rischi sinistrati sono circa il 7\%.
+
+\begin{tabularx}{\textwidth}{|X|X|X|}
+\hline
+\textbf{Concetto} & \textbf{Tipo} & \textbf{Volume}\\
+\hline
+Assicurato & Entità & 180000\\
+\hline
+Azienda & Entità & 63000\\
+ \hline
+Persona fisica & Entità & 117000\\
+ \hline
+Agente & Entità & 1500\\
+ \hline
+Ufficio & Entità & 150\\
+ \hline
+Polizza & Entità & 360000\\
+ \hline
+Prodotto assicurativo & Entità & 360000\\
+ \hline
+RCA & Entità & 162000\\
+ \hline
+Polizza vita & Entità & 144000\\
+ \hline
+Danni catastrofali & Entità & 54000\\
+ \hline
+Sinistro & Entità & 25200\\
+ \hline
+Premio & Entità & 360000\\
+\hline
+Gestione & Relationship & 180000\\
+\hline
+Riferimento & Relationship & 1500\\
+\hline
+Possesso & Relationship & 360000\\
+\hline
+Sottoscrizione & Relationship & 360000\\
+\hline
+Contenuto & Relationship & 360000 \\
+\hline
+Copertura & Relationship & 25200\\
+\hline
+Pagamento & Relationship & 360000\\
+\hline
+\end{tabularx}
+
+\section{Analisi delle ridondanze}
+
+Si nota una ridondanza dovuta ad un ciclo che coinvolge le entità Agente, assicurato, polizza e le relazioni gestione, sottoscrizione e possesso. Si va ad analizzare se è conveniente mantenere la ridondanza oppure eliminarla in base al carico che si ha sull'operazione di interesse valutazione performance agenti descritta in precedenza.\newline
+In assenza di ridondanza si fa un accesso in lettura a Agente, circa 120 a gestione perché è necessario individuare tutti i clienti gestiti, poi circa 240 accessi a possesso per vedere quali polizze possiede il cliente ed infine 240 accessi a polizza per verificare le date di sottoscrizione. Questa operazione è da ripetere 1500 volte perché bisogna visualizzare tutti gli agenti. (Accessi tutti in lettura).\newline
+In presenza della ridondanza invece è sufficiente accedere ad agente e polizza in lettura.
+Il carico dell'operazione si riduce notevolmente mantenendo la ridondanza, per questo risulta conveniente tenerla. Inoltre questa considerazione vale anche per l'operazione ordinamento uffici per polizze vendute.\newline
+Mantenere la ridondanza introduce però un nuovo vincolo: l'agente che sottoscrive una polizza deve essere l'agente che gestisce il cliente. Il vincolo coinvolge due tabelle e viene quindi garantito con un trigger (sezione \ref{sec:trigger}).
+
+\section{Eliminazione delle generalizzazioni}
+
+Sono presenti 2 generalizzazioni che vanno eliminate:\begin{itemize}
+\item la prima che si va ad analizzare è quella che coinvolge le entità assicurato, azienda e persona fisica: dato che gli accessi ai dati sono per lo più contestuali si decide di accorpare i figli nel genitore, andando ad aggiungere l'attributo tipo a assicurato che può assumere i valori "persona" o "azienda" e riportando i due attributi dei figli nel genitore, rendendoli opzionali.\newline
+Si osserva che questo implica che c'è un  nuovo vincolo non esprimibile: se tipo = azienda codice fiscale e sesso devono essere NULL mentre partita iva deve essere non NULL, viceversa se tipo = persona fisica (vincolo implementato con un CHECK sulla tabella);
+\item si va ora a considerare la generalizzazione che coinvolge le entità RCA, polizza vita, danni catastrofali  e prodotti assicurativi: anche in questo caso la maggior parte delle volte l'accesso ai dati sarà contestuale e conviene quindi accorpare i figli al genitore, aggiungendo un attributo tipo con i tre valori possibili;
+\end{itemize}
+
+\section{Eliminazione attributi composti}
+
+Risulta necessario andare ad eliminare gli attributi composti, ci sono due casi presenti nel DB entrambi riguardanti l'indirizzo, sia per l'entità assicurato che per quella ufficio si vanno ad aggiungere gli attributi CAP, civico e via direttamente alle entità.
+
+\section{Accorpamento e partizione}
+
+Si nota che l'entità assicurato presenta molti attributi, per le operazioni sopra descritte si è particolarmente interessati ai dati di contatto e quindi si decide di andare a separarli dal resto, inserendo una nuova relazione contatto e una nuova entità dati.
+
+Si arriva quindi ad avere il diagramma E-R ristrutturato:
+
+\noindent
+\begin{minipage}[t]{1\textwidth}
+\raggedright
+\includegraphics[width=\textwidth]{E-Rristrutturato.pdf}
+\end{minipage}
+
+
+\chapter{Schema logico}
+
+Nel diagramma  E-R non si hanno relazioni molti a molti, non è quindi necessario andare ad inserire tabelle sulle relazioni, per quanto riguarda le relazioni uno a molti si creano due tabelle per le entità coinvolte e si aggiunge su quella con cardinalità inferiore una chiave esterna. Si identificano le seguenti tabelle:\begin{itemize}
+\item Dati (\underline{id cliente(FK)}, mail, tel, CAP, civico, via)
+\item Assicurato (\underline{id cliente}, id agente (FK), nome, cognome, sesso, tipo, pi, CF)
+\item Agente (\underline{id agente}, id ufficio (FK), nome, cognome, tel, mail)
+\item Ufficio (\underline{id ufficio}, nome, tel, CAP, via, civico)
+\item Prodotti assicurativi (\underline{codice prodotto}, tipo)
+\item Polizza (\underline{id polizza}, id agente (FK), id cliente(FK), codice prodotto(FK), data inizio, data fine, importo totale)
+\item Sinistro (\underline{id sinistro}, id polizza (FK), data sinistro, importo stimato, importo liquidato, stato, descrizione, data liquidazione)
+\item Premio (\underline{id polizza(FK)}, data, importo)
+\end{itemize}
+
+
+\noindent
+\begin{minipage}[t]{1 \textwidth}
+\raggedright
+\includegraphics[width=\textwidth]{schema_logico.pdf}
+\end{minipage}
+
+\section{Normalizzazione}
+Il database è in prima forma normale: tutte le colonne sono atomiche (gli indirizzi sono stati scomposti in CAP, via e civico).\newline
+È in seconda forma normale: tutte le chiavi primarie sono semplici, quindi non possono esistere dipendenze parziali da una parte della chiave.\newline
+È in terza forma normale con un'unica eccezione voluta: in \texttt{polizza} vale la dipendenza transitiva id\_polizza $\rightarrow$ id\_cliente $\rightarrow$ id\_agente, cioè la ridondanza discussa nell'analisi delle ridondanze. È mantenuta per ridurre il costo delle operazioni sugli agenti e la sua coerenza è garantita da un trigger. Analogamente \texttt{premio.importo} replica \texttt{polizza.importo\_tot} (premio unico), e un trigger ne impone l'uguaglianza. Nelle altre tabelle ogni attributo non chiave dipende solo dalla chiave.
+
+
+\chapter{Implementazione SQL}
+
+Il codice è diviso in file eseguibili in sequenza su MySQL 8 (versione $\geq$ 8.0.16, necessaria perché i vincoli \texttt{CHECK} siano applicati). Il codice completo è disponibile nel repository \url{https://github.com/Lorenzo3dv/insurance-database-sql}, nella cartella \texttt{sql/}; in questo capitolo se ne descrivono le scelte principali.
+
+\section{Creazione del database}
+
+Le tabelle seguono lo schema logico. I vincoli che riguardano una sola riga (date della polizza, importi positivi, coerenza tra tipo di assicurato e identificativo fiscale, coerenza tra stato del sinistro e dati di liquidazione) sono espressi con \texttt{CHECK}. Sono aggiunti indici sulle colonne di data usate dalle operazioni periodiche.
+
+Codice: \texttt{sql/01\_schema.sql}.
+
+\section{Trigger}
+\label{sec:trigger}
+
+I vincoli che coinvolgono più tabelle non sono esprimibili con un \texttt{CHECK} e vengono garantiti con trigger \texttt{BEFORE INSERT} e \texttt{BEFORE UPDATE}:
+\begin{itemize}
+\item la polizza deve essere sottoscritta dall'agente che gestisce il cliente (coerenza della ridondanza);
+\item il premio deve essere uguale all'importo totale della polizza e pagato nel suo periodo di validità; il trigger di modifica serve quando il pagamento viene registrato dopo l'emissione della polizza;
+\item il sinistro deve cadere nel periodo di copertura; se è liquidato e la data di liquidazione non è indicata viene usata la data odierna, se non è liquidato importo e data di liquidazione vengono posti a NULL.
+\end{itemize}
+Per non duplicare la logica tra il trigger di inserimento e quello di modifica, i controlli sono raccolti in procedure di supporto (\texttt{chk\_polizza}, \texttt{chk\_premio}, \texttt{chk\_sinistro}) richiamate da entrambi.
+
+Codice: \texttt{sql/02\_triggers.sql}.
+
+\section{Operazioni di interesse}
+
+Le operazioni con una finestra temporale (scadenze, vendite degli uffici, performance degli agenti) sono implementate come stored procedure: il periodo è un parametro e, se passato a NULL, si usa il valore della tabella delle operazioni. Le due operazioni calcolate su tutto lo storico sono implementate come viste.
+
+Due scelte meritano attenzione:
+\begin{itemize}
+\item nelle procedure sugli uffici e sugli agenti la condizione sulla data è nella clausola \texttt{ON} del \texttt{LEFT JOIN} (o in una sottoquery), non nel \texttt{WHERE}: in questo modo anche uffici e agenti senza vendite compaiono con valore 0, come richiesto;
+\item nella vista \texttt{gestione\_tecnica} premi e liquidazioni sono aggregati per polizza prima del join. Un join diretto tra \texttt{premio} e \texttt{sinistro} ripeterebbe il premio di una polizza una volta per ciascuno dei suoi sinistri, sovrastimando i premi incassati.
+\end{itemize}
+
+Codice: \texttt{sql/03\_operations.sql}.
+
+\chapter{Dati di prova e analisi}
+
+Il file \texttt{sql/04\_seed\_demo.sql} contiene un piccolo insieme di dati scritto a mano, con date relative alla data corrente, utile a verificare le operazioni. Per lavorare con volumi realistici lo script \texttt{scripts/generate\_data.py} genera un dataset sintetico che rispetta la tavola dei volumi (150 uffici, 1500 agenti, circa 180000 assicurati e 360000 polizze) e tutti i vincoli e trigger del database. Il file \texttt{sql/05\_analytics.sql} contiene alcune analisi tipiche di una compagnia assicurativa scritte con CTE e window function: loss ratio e frequenza dei sinistri per prodotto e anno, classifica degli agenti all'interno di ogni ufficio, andamento mensile dei premi con media mobile, tempi di liquidazione dei sinistri, concentrazione dei premi per decili di clienti e riserva stimata sui sinistri aperti.
+
+\end{document}

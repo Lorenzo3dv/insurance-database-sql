@@ -1,0 +1,12 @@
+[project]
+name = "insurance-database-sql"
+version = "1.0.0"
+description = "MySQL database for an insurance company: schema, triggers, procedures, synthetic data and analytics"
+requires-python = ">=3.9"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "pymysql>=1.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
